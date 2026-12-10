@@ -487,6 +487,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   var ultimo = null;
   var editando = null;
   var fotoNueva = undefined;
+  var logoBusy = false, fotoBusy = false;
 
   function $(id) { return document.getElementById(id); }
   function leer(clave, def) {
@@ -598,11 +599,13 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   function tomarArchivo(input) {
     var f = input.files && input.files[0];
     input.value = '';
-    if (!f) return;
+    if (!f || fotoBusy) return;
     if (!/^image\//.test(f.type)) { $('estado-foto').textContent = 'Ese archivo no es una foto.'; $('estado-foto').className = 'status is-error'; return; }
+    fotoBusy = true;
     $('estado-foto').textContent = 'Achicando la foto…';
     $('estado-foto').className = 'status';
     comprimir(f, function (res) {
+      fotoBusy = false;
       if (!res) { $('estado-foto').textContent = 'No se pudo leer esa foto. Prueba con otra.'; $('estado-foto').className = 'status is-error'; return; }
       fotoNueva = res;
       pintarFoto(res);
@@ -837,10 +840,12 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   $('in-logo').addEventListener('change', function () {
     var f = this.files && this.files[0];
     this.value = '';
-    if (!f) return;
+    if (!f || logoBusy) return;
     if (!/^image\//.test(f.type)) { alert('Ese archivo no es una imagen.'); return; }
+    logoBusy = true;
     comprimirLogo(f, function (res) {
-      if (!res) { alert('No se pudo leer esa imagen. Prueba con otra.'); return; }
+      logoBusy = false;
+      if (!res) { if (!negocio.logo) alert('No se pudo leer esa imagen. Prueba con otra.'); return; }
       negocio.logo = res;
       guardar(LS_NEG, negocio);
       pintarLogo();
