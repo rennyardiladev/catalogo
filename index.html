@@ -1346,6 +1346,8 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
           fotoMascara = { alfa: r.alfa, w: w, h: h };
           fotoAntes = actual;
           $('btn-deshacer').hidden = false;
+          fondoBusy = false;
+          $('btn-fondo').disabled = false;
           aplicarModo(modoFondo);
         }).catch(function (e) {
           estadoFondo(e && e.message === 'sin-webgl'
