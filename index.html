@@ -149,6 +149,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .zoom-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;color:#e2e8f0;font-size:.88rem;font-weight:600;background:#0b1220}
 .zoom-body{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 12px 28px;display:flex;flex-direction:column;gap:16px}
 .zoom-hoja{cursor:default}
+.zoom-botones{display:flex;gap:8px;flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -323,7 +324,10 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 <div class="zoom" id="zoom" hidden>
   <div class="zoom-bar">
     <span id="zoom-info"></span>
-    <button type="button" class="btn btn-mini" id="zoom-cerrar">Cerrar</button>
+    <span class="zoom-botones">
+      <button type="button" class="btn btn-mini" id="zoom-acercar">Acercar</button>
+      <button type="button" class="btn btn-mini" id="zoom-cerrar">Cerrar</button>
+    </span>
   </div>
   <div class="zoom-body" id="zoom-body"></div>
 </div>
@@ -793,7 +797,6 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     var ts = ph * 0.0175;
     while (ts > ph * 0.011 && twidth(titulo, ts, true) + ph * 0.006 * (titulo.length - 1) > CW * 0.62) ts -= 0.3;
     P.texto(pw / 2, ph * 0.052, titulo, ts, true, ac, 'center', ph * 0.0055);
-    if (b.nota) P.texto(RIGHT, ph * 0.052, b.nota, ph * 0.0105, false, GRIS, 'right');
     var dy = ph * 0.080;
     P.linea(MG, dy, pw / 2 - ph * 0.012, dy, 0.7, tono(ac, 0.6));
     P.linea(pw / 2 + ph * 0.012, dy, RIGHT, dy, 0.7, tono(ac, 0.6));
@@ -1176,10 +1179,22 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     return a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1];
   }
 
+  var zoomGrande = false, zoomDoc = null, zoomPaginas = null, zoomCual = 0;
+
   function abrirZoom(doc, paginas, cual) {
+    zoomGrande = false; zoomDoc = doc; zoomPaginas = paginas; zoomCual = cual;
+    pintarZoom();
+    $('zoom').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function pintarZoom() {
+    var doc = zoomDoc, paginas = zoomPaginas, cual = zoomCual;
     var body = $('zoom-body');
     body.innerHTML = '';
-    var zs = Math.min(2, Math.max(1.5, (window.innerWidth * 2.5) / doc.pw));
+    var zs = zoomGrande
+      ? Math.max(1.2, Math.min(2, (window.innerWidth * 1.9) / doc.pw))
+      : Math.max(0.2, Math.min(1, (window.innerWidth - 24) / doc.pw));
     var anclas = [];
     paginas.forEach(function (pg, i) {
       var marco = document.createElement('div');
@@ -1199,9 +1214,8 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
       else if (pg.tipo === 'productos') dibujarProductos(doc, P, pg.items, i + 1, paginas.length);
       else dibujarCierre(doc, P, i + 1, paginas.length);
     });
-    $('zoom-info').textContent = 'Hoja ' + (cual + 1) + ' de ' + paginas.length;
-    $('zoom').hidden = false;
-    document.body.style.overflow = 'hidden';
+    $('zoom-info').textContent = 'Hoja ' + (cual + 1) + ' de ' + paginas.length + (zoomGrande ? '' : ' · toca Acercar');
+    $('zoom-acercar').textContent = zoomGrande ? 'Ajustar' : 'Acercar';
     if (anclas[cual]) {
       body.scrollTop = anclas[cual].offsetTop - 8;
       body.scrollLeft = 0;
@@ -1211,6 +1225,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     $('zoom').hidden = true;
     $('zoom-body').innerHTML = '';
     document.body.style.overflow = '';
+    zoomDoc = null; zoomPaginas = null; zoomGrande = false;
   }
 
   function mover(i, dir) {
@@ -1576,6 +1591,10 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   $('file-import').addEventListener('change', function () { var f = this.files && this.files[0]; this.value = ''; if (f) importar(f); });
   $('tamano').addEventListener('change', invalidarPDF);
   $('sheet').addEventListener('click', function (e) { if (e.target === this) cerrarHoja(); });
+  $('zoom-acercar').addEventListener('click', function () {
+    zoomGrande = !zoomGrande;
+    pintarZoom();
+  });
   $('zoom-cerrar').addEventListener('click', cerrarZoom);
   $('zoom').addEventListener('click', function (e) { if (e.target === this) cerrarZoom(); });
   document.addEventListener('keydown', function (e) {
