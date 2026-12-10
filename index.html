@@ -74,6 +74,12 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .status.is-error{color:var(--red)}
 .status.is-ok{color:var(--green);font-weight:600}
 
+.logo-box{display:flex;gap:12px;align-items:center}
+.logo-prev{flex:0 0 auto;width:112px;height:66px;border-radius:10px;border:1.5px solid var(--line);background:#eef2f7;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:4px}
+.logo-prev img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.logo-prev .sin{font-size:.72rem;color:var(--muted);text-align:center;line-height:1.15}
+.logo-btns{flex:1 1 auto;display:flex;flex-direction:column;gap:8px}
+
 /* productos */
 .prods{list-style:none;margin:0 0 12px;padding:0}
 .prod{display:flex;gap:11px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;background:#fbfdff}
@@ -145,9 +151,16 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
       <input type="tel" id="neg-tel" placeholder="300 123 4567" autocomplete="tel" maxlength="30">
     </div>
     <div class="field">
-      <label>Logo <span class="hint">(plan Plus, próximamente)</span></label>
-      <button type="button" class="btn btn-ghost btn-block" id="btn-logo" disabled>Subir logo</button>
-      <p class="note">Por ahora el encabezado lleva el nombre y el teléfono. El logo entra con el plan Plus.</p>
+      <label>Logo <span class="hint">(opcional)</span></label>
+      <div class="logo-box">
+        <div class="logo-prev" id="logo-prev"><div class="sin">Sin logo</div></div>
+        <div class="logo-btns">
+          <button type="button" class="btn btn-ghost" id="btn-logo">Subir logo</button>
+          <button type="button" class="btn btn-ghost" id="btn-logo-quitar" hidden>Quitar logo</button>
+        </div>
+      </div>
+      <input type="file" id="in-logo" accept="image/*" hidden>
+      <p class="note">Sale arriba del nombre, en el encabezado del PDF.</p>
     </div>
   </section>
 
@@ -187,7 +200,6 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     <p>Con el Plus el catálogo queda sin límite y sin marca ajena.</p>
     <ul>
       <li>Más de 10 productos</li>
-      <li>Tu logo en el encabezado</li>
       <li>Sin la línea de marca al pie</li>
     </ul>
     <button type="button" class="btn btn-ghost btn-block" disabled>Próximamente</button>
@@ -350,10 +362,17 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 
     function encabezado() {
       var name = doc.biz.name || 'Mi negocio';
+      var x0 = MG;
+      if (doc.logo) {
+        var lh = 42, lw = doc.logo.w * lh / doc.logo.h;
+        if (lw > 140) { lw = 140; lh = doc.logo.h * lw / doc.logo.w; }
+        p.img(MG, 30 + (42 - lh) / 2, lw, lh, 'Logo', doc.logo.w, doc.logo.h);
+        x0 = MG + lw + 14;
+      }
       var size = 19;
-      while (size > 11 && twidth(clean(name), size, true) > CW - 130) size -= 0.5;
-      p.text(MG, 52, name, size, true, INK);
-      if (doc.biz.phone) p.text(MG, 71, doc.biz.phone, 10.5, false, GREY);
+      while (size > 11 && twidth(clean(name), size, true) > RIGHT - 130 - x0) size -= 0.5;
+      p.text(x0, 52, name, size, true, INK);
+      if (doc.biz.phone) p.text(x0, 71, doc.biz.phone, 10.5, false, GREY);
       p.textRight(RIGHT, 52, 'CATÁLOGO', 9, true, GREY);
       p.textRight(RIGHT, 71, items.length + (items.length === 1 ? ' producto' : ' productos'), 9, false, GREY);
       p.line(MG, 88, RIGHT, 88, 1, [0.82, 0.86, 0.9]);
@@ -413,24 +432,28 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     return { paginas: p.pages.map(function (a) { return a.join('\n'); }), total: total };
   }
 
-  function assemblar(paginas, imgs, pw, ph) {
+  function imgObj(im) {
+    return '<< /Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h +
+      ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + im.bytes.length + ' >>\nstream\n' +
+      im.bytes + '\nendstream';
+  }
+
+  function assemblar(paginas, imgs, pw, ph, logo) {
     var objs = [], i, nImg = imgs.length, nPag = paginas.length;
-    var base = 5 + nImg;
+    var base = 5 + nImg + (logo ? 1 : 0);
     var kids = [];
     for (i = 0; i < nPag; i++) kids.push((base + i * 2) + ' 0 R');
     objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
     objs[2] = '<< /Type /Pages /Count ' + nPag + ' /Kids [' + kids.join(' ') + '] >>';
     objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
     objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
-    var xo = [];
+    var xo = [], next = 5;
+    if (logo) { objs[5] = imgObj(logo); xo.push('/Logo 5 0 R'); next = 6; }
     for (i = 0; i < nImg; i++) {
-      var im = imgs[i];
-      objs[5 + i] = '<< /Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h +
-        ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + im.bytes.length + ' >>\nstream\n' +
-        im.bytes + '\nendstream';
-      xo.push('/Im' + i + ' ' + (5 + i) + ' 0 R');
+      objs[next + i] = imgObj(imgs[i]);
+      xo.push('/Im' + i + ' ' + (next + i) + ' 0 R');
     }
-    var res = '<< /Font << /F1 3 0 R /F2 4 0 R >>' + (nImg ? ' /XObject << ' + xo.join(' ') + ' >>' : '') +
+    var res = '<< /Font << /F1 3 0 R /F2 4 0 R >>' + (xo.length ? ' /XObject << ' + xo.join(' ') + ' >>' : '') +
       ' /ProcSet [/PDF /Text /ImageC] >>';
     for (i = 0; i < nPag; i++) {
       var nP = base + i * 2, nC = nP + 1;
@@ -459,7 +482,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   var MAX_FREE = 10;
   var TAM = { carta: { w: 612, h: 792 }, a4: { w: 595.28, h: 841.89 } };
 
-  var negocio = { nombre: '', telefono: '' };
+  var negocio = { nombre: '', telefono: '', logo: null };
   var productos = [];
   var ultimo = null;
   var editando = null;
@@ -657,12 +680,17 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
           }
         });
         var tam = TAM[$('tamano').value] || TAM.carta;
+        var logoBytes = null;
+        if (negocio.logo && negocio.logo.data) {
+          logoBytes = { w: negocio.logo.w, h: negocio.logo.h, bytes: atob(String(negocio.logo.data).split(',')[1] || '') };
+        }
         var res = buildPDF({
           pw: tam.w, ph: tam.h, marca: true,
           biz: { name: negocio.nombre, phone: negocio.telefono },
+          logo: negocio.logo ? { w: negocio.logo.w, h: negocio.logo.h } : null,
           items: items
         });
-        var bytes = aBytes(assemblar(res.paginas, imgs, tam.w, tam.h));
+        var bytes = aBytes(assemblar(res.paginas, imgs, tam.w, tam.h, logoBytes));
         var blob = new Blob([bytes], { type: 'application/pdf' });
         if (ultimo && ultimo.url) { try { URL.revokeObjectURL(ultimo.url); } catch (e) {} }
         ultimo = { blob: blob, url: URL.createObjectURL(blob), bytes: bytes.length, paginas: res.total };
@@ -709,6 +737,40 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     if (!w) location.href = url;
   }
 
+  /* ---------- logo ---------- */
+  function pintarLogo() {
+    var box = $('logo-prev');
+    box.innerHTML = '';
+    if (negocio.logo && negocio.logo.data) {
+      var im = document.createElement('img'); im.src = negocio.logo.data; im.alt = 'Logo del negocio'; box.appendChild(im);
+      $('btn-logo').textContent = 'Cambiar logo';
+      $('btn-logo-quitar').hidden = false;
+    } else {
+      var s = document.createElement('div'); s.className = 'sin'; s.textContent = 'Sin logo'; box.appendChild(s);
+      $('btn-logo').textContent = 'Subir logo';
+      $('btn-logo-quitar').hidden = true;
+    }
+  }
+  function comprimirLogo(file, cb) {
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function () {
+      try {
+        var w = img.naturalWidth, h = img.naturalHeight;
+        var sc = Math.min(1, 400 / Math.max(w, h));
+        var tw = Math.max(1, Math.round(w * sc)), th = Math.max(1, Math.round(h * sc));
+        var c = document.createElement('canvas'); c.width = tw; c.height = th;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, tw, th);
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, tw, th);
+        URL.revokeObjectURL(url);
+        cb({ data: c.toDataURL('image/jpeg', 0.82), w: tw, h: th });
+      } catch (e) { URL.revokeObjectURL(url); cb(null); }
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); cb(null); };
+    img.src = url;
+  }
+
   /* ---------- respaldo ---------- */
   function exportar() {
     var data = { app: 'catalogo', v: 1, negocio: negocio, productos: productos };
@@ -740,8 +802,13 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
         if (!confirm('Se van a reemplazar los productos de este teléfono por los ' + limpios.length + ' del archivo. ¿Seguir?')) return;
         productos = limpios;
         if (d.negocio && d.negocio.nombre) {
-          negocio = { nombre: String(d.negocio.nombre).slice(0, 40), telefono: String(d.negocio.telefono || '').slice(0, 30) };
+          var lg = null;
+          if (d.negocio.logo && typeof d.negocio.logo.data === 'string' && d.negocio.logo.data.indexOf('data:image/') === 0) {
+            lg = { data: d.negocio.logo.data, w: Number(d.negocio.logo.w) || 1, h: Number(d.negocio.logo.h) || 1 };
+          }
+          negocio = { nombre: String(d.negocio.nombre).slice(0, 40), telefono: String(d.negocio.telefono || '').slice(0, 30), logo: lg };
           $('neg-nombre').value = negocio.nombre; $('neg-tel').value = negocio.telefono;
+          pintarLogo();
           guardar(LS_NEG, negocio);
         }
         guardar(LS_PROD, productos);
@@ -755,15 +822,37 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   }
 
   /* ---------- arranque ---------- */
-  negocio = leer(LS_NEG, { nombre: '', telefono: '' }) || { nombre: '', telefono: '' };
+  negocio = leer(LS_NEG, { nombre: '', telefono: '', logo: null }) || { nombre: '', telefono: '', logo: null };
+  if (!negocio.logo || !negocio.logo.data) negocio.logo = null;
   productos = leer(LS_PROD, []) || [];
   if (!Array.isArray(productos)) productos = [];
   productos = productos.filter(function (p) { return p && p.nombre; }).slice(0, MAX_FREE);
   $('neg-nombre').value = negocio.nombre || '';
   $('neg-tel').value = negocio.telefono || '';
+  pintarLogo();
 
   $('neg-nombre').addEventListener('input', function () { negocio.nombre = this.value; guardar(LS_NEG, negocio); invalidarPDF(); });
   $('neg-tel').addEventListener('input', function () { negocio.telefono = this.value; guardar(LS_NEG, negocio); invalidarPDF(); });
+  $('btn-logo').addEventListener('click', function () { $('in-logo').click(); });
+  $('in-logo').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    this.value = '';
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { alert('Ese archivo no es una imagen.'); return; }
+    comprimirLogo(f, function (res) {
+      if (!res) { alert('No se pudo leer esa imagen. Prueba con otra.'); return; }
+      negocio.logo = res;
+      guardar(LS_NEG, negocio);
+      pintarLogo();
+      invalidarPDF();
+    });
+  });
+  $('btn-logo-quitar').addEventListener('click', function () {
+    negocio.logo = null;
+    guardar(LS_NEG, negocio);
+    pintarLogo();
+    invalidarPDF();
+  });
   $('btn-add').addEventListener('click', function () { abrirHoja(null); });
   $('sheet-cerrar').addEventListener('click', cerrarHoja);
   $('sheet-cancelar').addEventListener('click', cerrarHoja);
