@@ -282,10 +282,13 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
       <div class="foto-btns">
         <button type="button" class="btn btn-ghost" id="btn-camara">Tomar foto</button>
         <button type="button" class="btn btn-ghost" id="btn-galeria">Elegir de la galería</button>
+        <button type="button" class="btn btn-ghost" id="btn-fondo">Quitar fondo</button>
       </div>
     </div>
     <input type="file" id="in-camara" accept="image/*" capture="environment" hidden>
     <input type="file" id="in-galeria" accept="image/*" hidden>
+    <p class="status" id="estado-fondo"></p>
+    <button type="button" class="btn btn-mini" id="btn-deshacer" hidden>Deshacer y volver a la foto original</button>
     <div class="field">
       <label for="p-nombre">Nombre del producto</label>
       <input type="text" id="p-nombre" maxlength="60" placeholder="Peluche Stitch 40 cm">
@@ -332,6 +335,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   <div class="zoom-body" id="zoom-body"></div>
 </div>
 
+<script src="fondo.js" defer></script>
 <script>
 (function () {
   'use strict';
@@ -1026,6 +1030,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   var ultimo = null;
   var editando = null;
   var fotoNueva = undefined;
+  var fotoBase = null, fotoAntes = undefined, fondoBusy = false;
   var logoBusy = false, fotoBusy = false;
   var prevTimer = null;
 
@@ -1257,6 +1262,10 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     $('p-precio2').value = p ? (p.precio2 || '') : '';
     $('estado-foto').textContent = '';
     $('estado-foto').className = 'status';
+    fotoBase = p && p.foto ? p.foto : null;
+    fotoAntes = undefined;
+    $('btn-deshacer').hidden = true;
+    estadoFondo('');
     pintarFoto(p ? p.foto : null);
     $('sheet').hidden = false;
     document.body.style.overflow = 'hidden';
@@ -1276,12 +1285,110 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
       var s = document.createElement('div'); s.className = 'sin'; s.textContent = 'Sin foto'; box.appendChild(s);
     }
   }
+  /* ---------- quitar el fondo de la foto ---------- */
+  function estadoFondo(txt, tipo) {
+    var el = $('estado-fondo');
+    if (!el) return;
+    el.textContent = txt || '';
+    el.className = 'status' + (tipo ? ' is-' + tipo : '');
+  }
+  function fotoEnUso() { return fotoNueva !== undefined ? fotoNueva : fotoBase; }
+
+  function quitarFondo() {
+    if (fondoBusy) return;
+    var actual = fotoEnUso();
+    if (!actual || !actual.data) { estadoFondo('Primero elige una foto.', 'error'); return; }
+    if (!window.FondoDoc) { estadoFondo('No cargó el quitador de fondo. Recarga la página y vuelve a intentar.', 'error'); return; }
+    if (!FondoDoc.disponible()) { estadoFondo('Este navegador no puede quitar el fondo. Prueba en otro teléfono.', 'error'); return; }
+
+    fondoBusy = true;
+    $('btn-fondo').disabled = true;
+    $('btn-deshacer').hidden = true;
+    estadoFondo('Cargando el quitador… la primera vez baja unos megas y queda guardado en tu teléfono. No cierres la página.');
+
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var w = actual.w || img.naturalWidth || 800;
+        var h = actual.h || img.naturalHeight || 800;
+        var c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        var cx = c.getContext('2d', { willReadFrequently: true });
+        cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h);
+        cx.drawImage(img, 0, 0, w, h);
+
+        FondoDoc.recortar(c, function (hechas, total) {
+          estadoFondo('Cargando el quitador… ' + hechas + ' de ' + total);
+        }).then(function (r) {
+          estadoFondo('Quitando el fondo…');
+          return new Promise(function (ok) { setTimeout(function () { ok(r); }, 30); });
+        }).then(function (r) {
+          var d = cx.getImageData(0, 0, w, h);
+          for (var i = 0, n = w * h; i < n; i++) d.data[i * 4 + 3] = r.alfa[i];
+          cx.putImageData(d, 0, 0);
+          var out = document.createElement('canvas');
+          out.width = w; out.height = h;
+          var oc = out.getContext('2d');
+          oc.fillStyle = '#fff'; oc.fillRect(0, 0, w, h);
+          oc.imageSmoothingEnabled = true; oc.imageSmoothingQuality = 'high';
+          oc.drawImage(c, 0, 0);
+          var res = { data: out.toDataURL('image/jpeg', 0.74), w: w, h: h };
+          fotoAntes = actual;
+          fotoNueva = res;
+          pintarFoto(res);
+          var peso = Math.round((res.data.length * 3) / 4);
+          $('estado-foto').textContent = 'Foto con el fondo quitado: ' + w + '×' + h + ' px, ' + kb(peso) + '.';
+          $('estado-foto').className = 'status is-ok';
+          $('btn-deshacer').hidden = false;
+          estadoFondo('Listo. El fondo quedó blanco.', 'ok');
+        }).catch(function (e) {
+          estadoFondo(e && e.message === 'sin-webgl'
+            ? 'Este navegador no puede quitar el fondo. Prueba en otro teléfono.'
+            : 'No se pudo quitar el fondo. Revisa tu internet y vuelve a intentar.', 'error');
+        }).then(function () {
+          fondoBusy = false;
+          $('btn-fondo').disabled = false;
+        });
+      } catch (e) {
+        fondoBusy = false;
+        $('btn-fondo').disabled = false;
+        estadoFondo('No se pudo quitar el fondo. Prueba con otra foto.', 'error');
+      }
+    };
+    img.onerror = function () {
+      fondoBusy = false;
+      $('btn-fondo').disabled = false;
+      estadoFondo('No se pudo leer la foto.', 'error');
+    };
+    img.src = actual.data;
+  }
+
+  function deshacerFondo() {
+    if (fotoAntes === undefined) return;
+    var original = fotoAntes;
+    fotoAntes = undefined;
+    $('btn-deshacer').hidden = true;
+    if (fotoBase && original && original.data === fotoBase.data) {
+      fotoNueva = undefined;
+      pintarFoto(fotoBase);
+    } else {
+      fotoNueva = original;
+      pintarFoto(original);
+    }
+    $('estado-foto').textContent = '';
+    $('estado-foto').className = 'status';
+    estadoFondo('Volvió a la foto original.');
+  }
+
   function tomarArchivo(input) {
     var f = input.files && input.files[0];
     input.value = '';
     if (!f || fotoBusy) return;
     if (!/^image\//.test(f.type)) { $('estado-foto').textContent = 'Ese archivo no es una foto.'; $('estado-foto').className = 'status is-error'; return; }
     fotoBusy = true;
+    fotoAntes = undefined;
+    $('btn-deshacer').hidden = true;
+    estadoFondo('');
     $('estado-foto').textContent = 'Achicando la foto…';
     $('estado-foto').className = 'status';
     comprimir(f, function (res) {
@@ -1583,6 +1690,8 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   $('btn-galeria').addEventListener('click', function () { $('in-galeria').click(); });
   $('in-camara').addEventListener('change', function () { tomarArchivo(this); });
   $('in-galeria').addEventListener('change', function () { tomarArchivo(this); });
+  $('btn-fondo').addEventListener('click', quitarFondo);
+  $('btn-deshacer').addEventListener('click', deshacerFondo);
   $('btn-pdf').addEventListener('click', generarPDF);
   $('btn-bajar').addEventListener('click', bajarPDF);
   $('btn-wa').addEventListener('click', compartirWA);
