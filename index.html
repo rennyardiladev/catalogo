@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Catálogo en PDF para WhatsApp: pon tus productos y baja el PDF</title>
+<meta name="description" content="Agrega tus productos con foto, nombre y precio, y baja un catálogo en PDF listo para mandar por WhatsApp. Sin servidor: todo se queda en tu teléfono.">
+<meta name="theme-color" content="#0f172a">
+<meta property="og:title" content="Catálogo en PDF para WhatsApp">
+<meta property="og:description" content="Tus productos con foto y precio en un solo PDF, para mandar por WhatsApp.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Crect x='24' y='20' width='22' height='22' rx='3' fill='none' stroke='%23f8fafc' stroke-width='5'/%3E%3Crect x='54' y='20' width='22' height='22' rx='3' fill='none' stroke='%23f8fafc' stroke-width='5'/%3E%3Crect x='24' y='50' width='22' height='22' rx='3' fill='none' stroke='%23f8fafc' stroke-width='5'/%3E%3Crect x='54' y='50' width='22' height='22' rx='3' fill='none' stroke='%23f8fafc' stroke-width='5'/%3E%3Cpath d='M26 84h48' stroke='%23f8fafc' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#0f172a; --ink-2:#334155; --muted:#64748b;
+  --line:#e2e8f0; --line-2:#cbd5e1; --bg:#f1f5f9; --card:#ffffff;
+  --blue:#1d4ed8; --blue-600:#2563eb; --blue-50:#eff6ff;
+  --green:#15803d; --green-bg:#ecfdf5;
+  --amber:#b45309; --amber-bg:#fffbeb;
+  --red:#b91c1c; --red-bg:#fef2f2;
+  --radius:16px;
+  --shadow:0 1px 2px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.45;
+  padding-bottom:env(safe-area-inset-bottom);font-size:16px;
+}
+.app{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+
+.hero{display:flex;gap:12px;align-items:flex-start;margin:4px 0 18px}
+.hero-mark{flex:0 0 auto;margin-top:2px}
+.hero h1{font-size:1.42rem;line-height:1.2;margin:0 0 6px;letter-spacing:-.02em}
+.hero-sub{margin:0;color:var(--muted);font-size:.94rem}
+
+.card{background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.card-label{font-size:.76rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.card-label span{float:right;text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink-2);font-size:.8rem}
+
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:.84rem;font-weight:600;color:var(--ink-2);margin-bottom:5px}
+.field .hint{font-weight:500;color:var(--muted);font-size:.78rem}
+input[type=text],input[type=tel],input[type=number],textarea,select{
+  width:100%;font-family:inherit;font-size:1rem;color:var(--ink);background:#fff;
+  border:1.5px solid var(--line-2);border-radius:12px;padding:11px 12px;min-height:46px;
+  -webkit-appearance:none;appearance:none;
+}
+textarea{min-height:60px;resize:vertical;line-height:1.4}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue-600);box-shadow:0 0 0 3px rgba(37,99,235,.14)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+
+.btn{
+  font-family:inherit;font-size:.95rem;font-weight:600;border-radius:12px;
+  border:1.5px solid transparent;padding:11px 16px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  text-decoration:none;line-height:1.2;min-height:46px;
+}
+.btn-lg{padding:15px 18px;font-size:1.02rem;min-height:54px}
+.btn-block{width:100%;margin-top:12px}
+.btn-primary{background:var(--blue-600);color:#fff}
+.btn-primary:active{background:var(--blue)}
+.btn-ghost{background:#fff;border-color:var(--line-2);color:var(--ink)}
+.btn-wa{background:#128c4a;color:#fff}
+.btn-mini{padding:8px 12px;font-size:.84rem;border-radius:10px;background:#fff;border-color:var(--line-2);color:var(--ink-2);min-height:40px}
+.btn[disabled]{opacity:.5;cursor:default}
+
+.note{font-size:.82rem;color:var(--muted);margin:10px 0 0}
+.note strong{color:var(--ink-2)}
+.status{font-size:.9rem;color:var(--ink-2);margin:12px 0 0;min-height:1.2em}
+.status.is-error{color:var(--red)}
+.status.is-ok{color:var(--green);font-weight:600}
+
+/* productos */
+.prods{list-style:none;margin:0 0 12px;padding:0}
+.prod{display:flex;gap:11px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;background:#fbfdff}
+.thumb{flex:0 0 auto;width:64px;height:64px;border-radius:10px;background:#eef2f7;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .sin{font-size:.62rem;color:var(--muted);text-align:center;line-height:1.1;padding:4px}
+.prod-body{flex:1 1 auto;min-width:0}
+.prod-name{font-weight:700;font-size:.96rem;line-height:1.25;overflow-wrap:anywhere}
+.prod-price{font-weight:700;font-size:.94rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.prod-detail{font-size:.8rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prod-acts{flex:0 0 auto;display:flex;flex-direction:column;gap:6px}
+.prod-acts button{width:40px;height:34px;padding:0;min-height:0;border-radius:9px;font-size:1rem;line-height:1}
+.empty{border:1.5px dashed var(--line-2);border-radius:14px;padding:18px 14px;text-align:center;color:var(--muted);font-size:.9rem;margin-bottom:12px}
+
+/* hoja de producto */
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet-in{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:94vh;overflow:auto}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sheet-head h2{font-size:1.06rem;margin:0}
+.foto-box{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.foto-prev{flex:0 0 auto;width:104px;height:104px;border-radius:12px;background:#eef2f7;overflow:hidden;border:1.5px solid var(--line)}
+.foto-prev img{width:100%;height:100%;object-fit:cover;display:block}
+.foto-prev .sin{font-size:.7rem;color:var(--muted);text-align:center;padding:8px;line-height:1.2}
+.foto-btns{flex:1 1 auto;display:flex;flex-direction:column;gap:8px}
+.sheet-acts{display:flex;gap:10px;margin-top:16px}
+.sheet-acts .btn{flex:1 1 auto}
+
+/* plan */
+.pro{background:#0f172a;color:#e2e8f0;border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.pro-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.pro-badge{background:#f8fafc;color:#0f172a;font-weight:800;font-size:.74rem;padding:3px 8px;border-radius:6px;letter-spacing:.04em}
+.pro-count{font-size:.82rem;color:#cbd5e1}
+.pro p{font-size:.86rem;color:#cbd5e1;margin:0 0 10px}
+.pro ul{margin:0 0 10px;padding-left:18px;font-size:.86rem;color:#cbd5e1}
+.pro .btn-ghost{background:transparent;border-color:#334155;color:#94a3b8}
+
+.foot{font-size:.82rem;color:var(--muted);padding:4px 2px 0}
+.foot p{margin:0 0 10px}
+.foot a{color:var(--blue-600);font-weight:600;text-decoration:none}
+.respaldo{display:flex;gap:10px;margin-top:4px}
+.respaldo .btn{flex:1 1 auto}
+.aviso{background:var(--amber-bg);border:1px solid #fde68a;color:#78350f;border-radius:12px;padding:11px 13px;font-size:.84rem;margin-top:12px}
+.aviso strong{color:#78350f}
+.ok-aviso{background:var(--green-bg);border:1px solid #bbf7d0;color:#14532d;border-radius:12px;padding:11px 13px;font-size:.86rem;margin-top:12px}
+.ok-aviso strong{color:#14532d}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="hero">
+    <span class="hero-mark" aria-hidden="true">
+      <svg width="40" height="40" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#0f172a"/><rect x="24" y="20" width="22" height="22" rx="3" fill="none" stroke="#f8fafc" stroke-width="5"/><rect x="54" y="20" width="22" height="22" rx="3" fill="none" stroke="#f8fafc" stroke-width="5"/><rect x="24" y="50" width="22" height="22" rx="3" fill="none" stroke="#f8fafc" stroke-width="5"/><rect x="54" y="50" width="22" height="22" rx="3" fill="none" stroke="#f8fafc" stroke-width="5"/><path d="M26 84h48" stroke="#f8fafc" stroke-width="5" stroke-linecap="round"/></svg>
+    </span>
+    <div>
+      <h1>Catálogo para WhatsApp</h1>
+      <p class="hero-sub">Pon tus productos con foto y precio, y baja un PDF que se ve bien en el celular y se puede mandar por chat.</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="card-label">1. Tu negocio</div>
+    <div class="field">
+      <label for="neg-nombre">Nombre del negocio</label>
+      <input type="text" id="neg-nombre" placeholder="Peluches Mundo Disney" autocomplete="organization" maxlength="40">
+    </div>
+    <div class="field">
+      <label for="neg-tel">Teléfono o WhatsApp <span class="hint">(sale en el encabezado)</span></label>
+      <input type="tel" id="neg-tel" placeholder="300 123 4567" autocomplete="tel" maxlength="30">
+    </div>
+    <div class="field">
+      <label>Logo <span class="hint">(plan Plus, próximamente)</span></label>
+      <button type="button" class="btn btn-ghost btn-block" id="btn-logo" disabled>Subir logo</button>
+      <p class="note">Por ahora el encabezado lleva el nombre y el teléfono. El logo entra con el plan Plus.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-label">2. Tus productos <span id="contador">0 de 10</span></div>
+    <ul class="prods" id="lista"></ul>
+    <div class="empty" id="vacio">Todavía no hay productos. Agrega el primero con su foto y su precio.</div>
+    <button type="button" class="btn btn-primary btn-lg btn-block" id="btn-add">Agregar producto</button>
+    <p class="note" id="nota-tope" hidden><strong>Ya usaste los 10 productos gratis.</strong> El plan Plus quita el límite, pero todavía no está a la venta.</p>
+  </section>
+
+  <section class="card">
+    <div class="card-label">3. El PDF</div>
+    <div class="field">
+      <label for="tamano">Tamaño de hoja</label>
+      <select id="tamano">
+        <option value="carta">Carta (la normal en Colombia)</option>
+        <option value="a4">A4</option>
+      </select>
+    </div>
+    <button type="button" class="btn btn-primary btn-lg btn-block" id="btn-pdf">Generar PDF</button>
+    <p class="status" id="estado-pdf"></p>
+    <div id="resultado" hidden>
+      <div class="ok-aviso" id="resumen-pdf"></div>
+      <a class="btn btn-ghost btn-lg btn-block" id="btn-ver" href="#" target="_blank" rel="noopener">Ver el PDF</a>
+      <button type="button" class="btn btn-ghost btn-lg btn-block" id="btn-bajar">Descargar el PDF</button>
+      <button type="button" class="btn btn-wa btn-lg btn-block" id="btn-wa">Compartir por WhatsApp</button>
+      <p class="note" id="nota-wa">WhatsApp no deja que la página pegue el archivo sola: se abre el chat con el mensaje escrito y tú adjuntas el PDF que se bajó.</p>
+    </div>
+  </section>
+
+  <section class="pro">
+    <div class="pro-head">
+      <span class="pro-badge">PLAN PLUS</span>
+      <span class="pro-count">Próximamente</span>
+    </div>
+    <p>Con el Plus el catálogo queda sin límite y sin marca ajena.</p>
+    <ul>
+      <li>Más de 10 productos</li>
+      <li>Tu logo en el encabezado</li>
+      <li>Sin la línea de marca al pie</li>
+    </ul>
+    <button type="button" class="btn btn-ghost btn-block" disabled>Próximamente</button>
+  </section>
+
+  <div class="foot">
+    <p>Tus productos y sus fotos se guardan solo en este teléfono, en el navegador. Nada se sube a ningún servidor. Si cambias de teléfono, exporta y luego importa.</p>
+    <div class="respaldo">
+      <button type="button" class="btn btn-ghost" id="btn-export">Exportar</button>
+      <button type="button" class="btn btn-ghost" id="btn-import">Importar</button>
+    </div>
+    <input type="file" id="file-import" accept="application/json,.json" hidden>
+    <p style="margin-top:10px">Las fotos se achican al agregarlas (lado mayor 800 px) para que el PDF pese poco y WhatsApp no lo rechace.</p>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="sheet-titulo">
+    <div class="sheet-head">
+      <h2 id="sheet-titulo">Nuevo producto</h2>
+      <button type="button" class="btn btn-mini" id="sheet-cerrar">Cerrar</button>
+    </div>
+    <div class="foto-box">
+      <div class="foto-prev" id="foto-prev"><div class="sin">Sin foto</div></div>
+      <div class="foto-btns">
+        <button type="button" class="btn btn-ghost" id="btn-camara">Tomar foto</button>
+        <button type="button" class="btn btn-ghost" id="btn-galeria">Elegir de la galería</button>
+      </div>
+    </div>
+    <input type="file" id="in-camara" accept="image/*" capture="environment" hidden>
+    <input type="file" id="in-galeria" accept="image/*" hidden>
+    <div class="field">
+      <label for="p-nombre">Nombre del producto</label>
+      <input type="text" id="p-nombre" maxlength="60" placeholder="Peluche Stitch 40 cm">
+    </div>
+    <div class="field">
+      <label for="p-precio">Precio</label>
+      <input type="number" id="p-precio" inputmode="numeric" min="0" step="100" placeholder="45000">
+    </div>
+    <div class="field">
+      <label for="p-detalle">Detalle <span class="hint">(opcional: medidas, colores)</span></label>
+      <input type="text" id="p-detalle" maxlength="70" placeholder="40 cm · azul y blanco">
+    </div>
+    <p class="status" id="estado-foto"></p>
+    <div class="sheet-acts">
+      <button type="button" class="btn btn-ghost" id="sheet-cancelar">Cancelar</button>
+      <button type="button" class="btn btn-primary" id="sheet-guardar">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =================== armador de PDF (sin librerías) =================== */
+  // ==PDF-BEGIN==
+  var W1 = '278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 500 334 260 334 584';
+  var W2 = '278 333 474 556 556 889 722 238 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 333 333 584 584 584 611 975 722 722 722 722 667 611 778 722 278 556 722 611 833 722 778 667 778 722 667 611 722 667 944 667 667 611 333 278 333 584 556 333 556 611 556 611 556 333 611 611 278 278 556 278 889 611 611 611 611 389 556 333 611 556 778 556 556 500 389 280 389 584';
+  var T1 = W1.split(' '), T2 = W2.split(' ');
+  var EXTRA = { 'á': [556, 611], 'é': [556, 611], 'í': [222, 278], 'ó': [556, 611], 'ú': [556, 611], 'ü': [556, 611],
+    'ñ': [556, 611], 'Á': [667, 722], 'É': [667, 722], 'Í': [278, 278], 'Ó': [778, 778], 'Ú': [722, 722],
+    'Ü': [722, 722], 'Ñ': [722, 722], '¿': [611, 611], '¡': [333, 333], '°': [400, 400], 'º': [365, 365],
+    'ª': [370, 370], '·': [278, 278], '€': [556, 556] };
+
+  function chw(ch, bold) {
+    var c = ch.charCodeAt(0);
+    if (c >= 32 && c <= 126) return parseInt((bold ? T2 : T1)[c - 32], 10);
+    var e = EXTRA[ch];
+    return e ? e[bold ? 1 : 0] : (bold ? 611 : 556);
+  }
+  function twidth(s, size, bold) {
+    var w = 0;
+    for (var i = 0; i < s.length; i++) w += chw(s.charAt(i), bold);
+    return w * size / 1000;
+  }
+  function wrap(s, maxW, size, bold) {
+    var words = String(s == null ? '' : s).split(/\s+/).filter(Boolean), lines = [], cur = '';
+    for (var i = 0; i < words.length; i++) {
+      var t = cur ? cur + ' ' + words[i] : words[i];
+      if (twidth(t, size, bold) <= maxW) { cur = t; continue; }
+      if (cur) lines.push(cur);
+      var w = words[i];
+      while (twidth(w, size, bold) > maxW && w.length > 1) {
+        var k = w.length;
+        while (k > 1 && twidth(w.slice(0, k), size, bold) > maxW) k--;
+        lines.push(w.slice(0, k));
+        w = w.slice(k);
+      }
+      cur = w;
+    }
+    if (cur) lines.push(cur);
+    return lines.length ? lines : [''];
+  }
+  function recorta(s, maxW, size, bold) {
+    var t = String(s);
+    while (t.length > 1 && twidth(t + '...', size, bold) > maxW) t = t.slice(0, -1);
+    return t.replace(/[\s,.;:]+$/, '') + '...';
+  }
+  function clean(s) {
+    return String(s == null ? '' : s)
+      .replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"')
+      .replace(/\u2013|\u2014/g, '-').replace(/\u2026/g, '...').replace(/\u00A0/g, ' ')
+      .replace(/[^\x09\x0A\x0D\x20-\xFF]/g, '');
+  }
+  function esc(s) { return clean(s).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)'); }
+  function num(v) { return (Math.round(v * 100) / 100).toString(); }
+
+  function Pdf(pw, ph) { this.pw = pw; this.ph = ph; this.pages = []; this.ops = []; }
+  Pdf.prototype.newPage = function () { this.pages.push(this.ops); this.ops = []; };
+  Pdf.prototype.rect = function (x, y, w, h, col) {
+    this.ops.push('q ' + num(col[0]) + ' ' + num(col[1]) + ' ' + num(col[2]) + ' rg ' +
+      num(x) + ' ' + num(this.ph - y - h) + ' ' + num(w) + ' ' + num(h) + ' re f Q');
+  };
+  Pdf.prototype.stroke = function (x, y, w, h, lw, col) {
+    this.ops.push('q ' + num(col[0]) + ' ' + num(col[1]) + ' ' + num(col[2]) + ' RG ' + num(lw) + ' w ' +
+      num(x) + ' ' + num(this.ph - y - h) + ' ' + num(w) + ' ' + num(h) + ' re S Q');
+  };
+  Pdf.prototype.line = function (x1, y1, x2, y2, w, col) {
+    col = col || [0.85, 0.88, 0.92];
+    this.ops.push('q ' + num(col[0]) + ' ' + num(col[1]) + ' ' + num(col[2]) + ' RG ' + num(w) + ' w ' +
+      num(x1) + ' ' + num(this.ph - y1) + ' m ' + num(x2) + ' ' + num(this.ph - y2) + ' l S Q');
+  };
+  Pdf.prototype.text = function (x, y, s, size, bold, col) {
+    col = col || [0.06, 0.09, 0.16];
+    this.ops.push('BT /' + (bold ? 'F2' : 'F1') + ' ' + num(size) + ' Tf ' +
+      num(col[0]) + ' ' + num(col[1]) + ' ' + num(col[2]) + ' rg 1 0 0 1 ' +
+      num(x) + ' ' + num(this.ph - y) + ' Tm (' + esc(s) + ') Tj ET');
+  };
+  Pdf.prototype.textRight = function (xr, y, s, size, bold, col) {
+    this.text(xr - twidth(clean(s), size, bold), y, s, size, bold, col);
+  };
+  Pdf.prototype.textCenter = function (xc, y, s, size, bold, col) {
+    this.text(xc - twidth(clean(s), size, bold) / 2, y, s, size, bold, col);
+  };
+  // dibuja la imagen recortada al centro (no se deforma) dentro de la caja x,y,w,h
+  Pdf.prototype.img = function (x, y, w, h, name, iw, ih) {
+    var s = Math.max(w / iw, h / ih), dw = iw * s, dh = ih * s;
+    var dx = x + (w - dw) / 2, dyTop = y + (h - dh) / 2;
+    var yb = this.ph - (dyTop + dh);
+    this.ops.push('q ' + num(x) + ' ' + num(this.ph - y - h) + ' ' + num(w) + ' ' + num(h) + ' re W n ' +
+      num(dw) + ' 0 0 ' + num(dh) + ' ' + num(dx) + ' ' + num(yb) + ' cm /' + name + ' Do Q');
+  };
+
+  var INK = [0.06, 0.09, 0.16], GREY = [0.42, 0.47, 0.55], HAIR = [0.87, 0.9, 0.94];
+
+  function buildPDF(doc) {
+    var pw = doc.pw, ph = doc.ph;
+    var p = new Pdf(pw, ph);
+    var MG = 40, RIGHT = pw - MG, CW = RIGHT - MG;
+    var GAP = 16, COLW = (CW - GAP) / 2;
+    var PHOTO_H = Math.round(COLW * 0.72);
+    var INNER = 8, NAME_LH = 13.5, PRICE_SIZE = 17, DET_LH = 11.5;
+    var NAME_BASE = INNER + PHOTO_H + 20;
+    var PRICE_BASE = NAME_BASE + NAME_LH + 26;
+    var CARD_H = Math.round(PRICE_BASE + 14 + DET_LH + 14);
+    var TOP = 104, BOT = ph - 76;
+    var FILAS = Math.max(1, Math.floor((BOT - TOP + GAP) / (CARD_H + GAP)));
+    var items = doc.items || [];
+
+    function encabezado() {
+      var name = doc.biz.name || 'Mi negocio';
+      var size = 19;
+      while (size > 11 && twidth(clean(name), size, true) > CW - 130) size -= 0.5;
+      p.text(MG, 52, name, size, true, INK);
+      if (doc.biz.phone) p.text(MG, 71, doc.biz.phone, 10.5, false, GREY);
+      p.textRight(RIGHT, 52, 'CATÁLOGO', 9, true, GREY);
+      p.textRight(RIGHT, 71, items.length + (items.length === 1 ? ' producto' : ' productos'), 9, false, GREY);
+      p.line(MG, 88, RIGHT, 88, 1, [0.82, 0.86, 0.9]);
+    }
+    function pie(n, total) {
+      p.line(MG, ph - 58, RIGHT, ph - 58, 0.7, [0.88, 0.9, 0.93]);
+      if (doc.marca) p.textCenter(pw / 2, ph - 42, 'Hecho con Catálogo · rennyardiladev.github.io/catalogo', 7.5, false, [0.62, 0.66, 0.72]);
+      p.textRight(RIGHT, ph - 42, 'Página ' + n + ' de ' + total, 7.5, false, [0.62, 0.66, 0.72]);
+    }
+    function tarjeta(x, y, it) {
+      p.rect(x, y, COLW, CARD_H, [1, 1, 1]);
+      p.stroke(x, y, COLW, CARD_H, 0.7, HAIR);
+      var px = x + INNER, iw = COLW - INNER * 2;
+      if (it.imgIdx >= 0 && it.img) {
+        p.img(px, y + INNER, iw, PHOTO_H, 'Im' + it.imgIdx, it.img.w, it.img.h);
+      } else {
+        p.rect(px, y + INNER, iw, PHOTO_H, [0.94, 0.96, 0.99]);
+        p.textCenter(x + COLW / 2, y + INNER + PHOTO_H / 2 + 3, 'Sin foto', 9, false, [0.6, 0.65, 0.72]);
+      }
+      var all = wrap(it.name || 'Producto', iw, 11, true);
+      var nl = all.slice(0, 2);
+      if (all.length > 2) nl[1] = recorta(nl[1] + ' ' + all.slice(2).join(' '), iw, 11, true);
+      for (var a = 0; a < nl.length; a++) p.text(px, y + NAME_BASE + a * NAME_LH, nl[a], 11, true, INK);
+      p.text(px, y + PRICE_BASE, it.priceText, PRICE_SIZE, true, INK);
+      if (it.detail) {
+        var dall = wrap(it.detail, iw, 9, false);
+        var dl = dall.slice(0, 2);
+        if (dall.length > 2) dl[1] = recorta(dl[1] + ' ' + dall.slice(2).join(' '), iw, 9, false);
+        for (var b = 0; b < dl.length; b++) p.text(px, y + PRICE_BASE + 14 + b * DET_LH, dl[b], 9, false, GREY);
+      }
+    }
+
+    encabezado();
+    if (!items.length) {
+      p.textCenter(pw / 2, TOP + 60, 'Todavía no hay productos en este catálogo.', 12, false, GREY);
+    }
+    var idx = 0, fila = 0;
+    while (idx < items.length) {
+      if (fila >= FILAS) { p.pages.push(p.ops); p.ops = []; encabezado(); fila = 0; }
+      var y = TOP + fila * (CARD_H + GAP);
+      for (var c = 0; c < 2 && idx < items.length; c++) {
+        tarjeta(MG + c * (COLW + GAP), y, items[idx]);
+        idx++;
+      }
+      fila++;
+    }
+    if (doc.biz.phone && (BOT - (TOP + fila * (CARD_H + GAP) - GAP)) >= 94) {
+      var yb = TOP + fila * (CARD_H + GAP) - GAP + 24;
+      p.rect(MG, yb, CW, 66, [0.94, 0.965, 1]);
+      p.stroke(MG, yb, CW, 66, 0.8, [0.85, 0.9, 0.97]);
+      p.textCenter(pw / 2, yb + 26, 'Para pedir, escríbenos por WhatsApp', 10.5, false, GREY);
+      p.textCenter(pw / 2, yb + 49, doc.biz.phone, 15, true, INK);
+    }
+    p.pages.push(p.ops);
+    var total = p.pages.length;
+    for (var k = 0; k < total; k++) { p.ops = p.pages[k]; pie(k + 1, total); }
+    return { paginas: p.pages.map(function (a) { return a.join('\n'); }), total: total };
+  }
+
+  function assemblar(paginas, imgs, pw, ph) {
+    var objs = [], i, nImg = imgs.length, nPag = paginas.length;
+    var base = 5 + nImg;
+    var kids = [];
+    for (i = 0; i < nPag; i++) kids.push((base + i * 2) + ' 0 R');
+    objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+    objs[2] = '<< /Type /Pages /Count ' + nPag + ' /Kids [' + kids.join(' ') + '] >>';
+    objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+    objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+    var xo = [];
+    for (i = 0; i < nImg; i++) {
+      var im = imgs[i];
+      objs[5 + i] = '<< /Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h +
+        ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + im.bytes.length + ' >>\nstream\n' +
+        im.bytes + '\nendstream';
+      xo.push('/Im' + i + ' ' + (5 + i) + ' 0 R');
+    }
+    var res = '<< /Font << /F1 3 0 R /F2 4 0 R >>' + (nImg ? ' /XObject << ' + xo.join(' ') + ' >>' : '') +
+      ' /ProcSet [/PDF /Text /ImageC] >>';
+    for (i = 0; i < nPag; i++) {
+      var nP = base + i * 2, nC = nP + 1;
+      objs[nP] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources ' + res +
+        ' /Contents ' + nC + ' 0 R >>';
+      objs[nC] = '<< /Length ' + paginas[i].length + ' >>\nstream\n' + paginas[i] + '\nendstream';
+    }
+    var total = objs.length - 1, out = '%PDF-1.4\n', offs = [];
+    for (i = 1; i <= total; i++) { offs[i] = out.length; out += i + ' 0 obj\n' + objs[i] + '\nendobj\n'; }
+    var xref = out.length;
+    out += 'xref\n0 ' + (total + 1) + '\n0000000000 65535 f \n';
+    for (i = 1; i <= total; i++) { var o = String(offs[i]); while (o.length < 10) o = '0' + o; out += o + ' 00000 n \n'; }
+    out += 'trailer\n<< /Size ' + (total + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+    return out;
+  }
+
+  function aBytes(str) {
+    var u = new Uint8Array(str.length);
+    for (var i = 0; i < str.length; i++) u[i] = str.charCodeAt(i) & 0xFF;
+    return u;
+  }
+  // ==PDF-END==
+
+  /* =================== la aplicación =================== */
+  var LS_NEG = 'catalogo.negocio.v1', LS_PROD = 'catalogo.productos.v1';
+  var MAX_FREE = 10;
+  var TAM = { carta: { w: 612, h: 792 }, a4: { w: 595.28, h: 841.89 } };
+
+  var negocio = { nombre: '', telefono: '' };
+  var productos = [];
+  var ultimo = null;
+  var editando = null;
+  var fotoNueva = undefined;
+
+  function $(id) { return document.getElementById(id); }
+  function leer(clave, def) {
+    try { var v = localStorage.getItem(clave); return v ? JSON.parse(v) : def; } catch (e) { return def; }
+  }
+  function guardar(clave, valor) {
+    try { localStorage.setItem(clave, JSON.stringify(valor)); return true; }
+    catch (e) {
+      alert('No se pudo guardar en este teléfono: el espacio del navegador se llenó. Borra un producto o exporta el respaldo.');
+      return false;
+    }
+  }
+  function miles(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function precioTexto(v) { var n = Math.round(Number(v) || 0); return '$ ' + miles(n); }
+  function kb(n) { return n < 1024 * 1024 ? Math.round(n / 1024) + ' KB' : (n / (1024 * 1024)).toFixed(1) + ' MB'; }
+
+  function pintar() {
+    var lista = $('lista');
+    lista.innerHTML = '';
+    productos.forEach(function (p, i) {
+      var li = document.createElement('li'); li.className = 'prod';
+      var th = document.createElement('div'); th.className = 'thumb';
+      if (p.foto && p.foto.data) {
+        var im = document.createElement('img'); im.src = p.foto.data; im.alt = ''; th.appendChild(im);
+      } else {
+        var s = document.createElement('div'); s.className = 'sin'; s.textContent = 'Sin foto'; th.appendChild(s);
+      }
+      var body = document.createElement('div'); body.className = 'prod-body';
+      var nm = document.createElement('div'); nm.className = 'prod-name'; nm.textContent = p.nombre || 'Producto';
+      var pr = document.createElement('div'); pr.className = 'prod-price'; pr.textContent = precioTexto(p.precio);
+      body.appendChild(nm); body.appendChild(pr);
+      if (p.detalle) { var de = document.createElement('div'); de.className = 'prod-detail'; de.textContent = p.detalle; body.appendChild(de); }
+      var acts = document.createElement('div'); acts.className = 'prod-acts';
+      var bUp = document.createElement('button'); bUp.type = 'button'; bUp.className = 'btn btn-mini'; bUp.textContent = '\u2191'; bUp.title = 'Subir'; bUp.setAttribute('aria-label', 'Subir ' + (p.nombre || 'producto'));
+      var bDn = document.createElement('button'); bDn.type = 'button'; bDn.className = 'btn btn-mini'; bDn.textContent = '\u2193'; bDn.title = 'Bajar'; bDn.setAttribute('aria-label', 'Bajar ' + (p.nombre || 'producto'));
+      var bEd = document.createElement('button'); bEd.type = 'button'; bEd.className = 'btn btn-mini'; bEd.textContent = '\u270E'; bEd.title = 'Editar'; bEd.setAttribute('aria-label', 'Editar ' + (p.nombre || 'producto'));
+      var bDe = document.createElement('button'); bDe.type = 'button'; bDe.className = 'btn btn-mini'; bDe.textContent = '\u2715'; bDe.title = 'Borrar'; bDe.setAttribute('aria-label', 'Borrar ' + (p.nombre || 'producto')); bDe.style.color = '#b91c1c';
+      if (i === 0) bUp.disabled = true;
+      if (i === productos.length - 1) bDn.disabled = true;
+      bUp.onclick = function () { mover(i, -1); };
+      bDn.onclick = function () { mover(i, 1); };
+      bEd.onclick = function () { abrirHoja(p.id); };
+      bDe.onclick = function () { borrar(p.id); };
+      acts.appendChild(bUp); acts.appendChild(bDn); acts.appendChild(bEd); acts.appendChild(bDe);
+      li.appendChild(th); li.appendChild(body); li.appendChild(acts);
+      lista.appendChild(li);
+    });
+    $('vacio').hidden = productos.length > 0;
+    $('contador').textContent = productos.length + ' de ' + MAX_FREE;
+    var lleno = productos.length >= MAX_FREE;
+    $('btn-add').disabled = lleno;
+    $('nota-tope').hidden = !lleno;
+    invalidarPDF();
+  }
+
+  function invalidarPDF() {
+    if (ultimo && ultimo.url) { try { URL.revokeObjectURL(ultimo.url); } catch (e) {} }
+    ultimo = null;
+    $('resultado').hidden = true;
+    $('estado-pdf').textContent = '';
+    $('estado-pdf').className = 'status';
+  }
+
+  function mover(i, dir) {
+    var j = i + dir;
+    if (j < 0 || j >= productos.length) return;
+    var t = productos[i]; productos[i] = productos[j]; productos[j] = t;
+    guardar(LS_PROD, productos); pintar();
+  }
+
+  function borrar(id) {
+    var p = productos.filter(function (x) { return x.id === id; })[0];
+    if (!p) return;
+    if (!confirm('¿Borrar "' + (p.nombre || 'este producto') + '"? No se puede deshacer.')) return;
+    productos = productos.filter(function (x) { return x.id !== id; });
+    guardar(LS_PROD, productos); pintar();
+  }
+
+  /* ---------- hoja de producto ---------- */
+  function abrirHoja(id) {
+    editando = id || null;
+    fotoNueva = undefined;
+    var p = id ? productos.filter(function (x) { return x.id === id; })[0] : null;
+    $('sheet-titulo').textContent = p ? 'Editar producto' : 'Nuevo producto';
+    $('p-nombre').value = p ? p.nombre : '';
+    $('p-precio').value = p && p.precio ? p.precio : '';
+    $('p-detalle').value = p ? (p.detalle || '') : '';
+    $('estado-foto').textContent = '';
+    $('estado-foto').className = 'status';
+    pintarFoto(p ? p.foto : null);
+    $('sheet').hidden = false;
+    document.body.style.overflow = 'hidden';
+    setTimeout(function () { $('p-nombre').focus(); }, 60);
+  }
+  function cerrarHoja() {
+    $('sheet').hidden = true;
+    document.body.style.overflow = '';
+    editando = null; fotoNueva = undefined;
+  }
+  function pintarFoto(foto) {
+    var box = $('foto-prev');
+    box.innerHTML = '';
+    if (foto && foto.data) {
+      var im = document.createElement('img'); im.src = foto.data; im.alt = 'Foto del producto'; box.appendChild(im);
+    } else {
+      var s = document.createElement('div'); s.className = 'sin'; s.textContent = 'Sin foto'; box.appendChild(s);
+    }
+  }
+  function tomarArchivo(input) {
+    var f = input.files && input.files[0];
+    input.value = '';
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { $('estado-foto').textContent = 'Ese archivo no es una foto.'; $('estado-foto').className = 'status is-error'; return; }
+    $('estado-foto').textContent = 'Achicando la foto…';
+    $('estado-foto').className = 'status';
+    comprimir(f, function (res) {
+      if (!res) { $('estado-foto').textContent = 'No se pudo leer esa foto. Prueba con otra.'; $('estado-foto').className = 'status is-error'; return; }
+      fotoNueva = res;
+      pintarFoto(res);
+      var peso = Math.round((res.data.length * 3) / 4);
+      $('estado-foto').textContent = 'Foto lista: ' + res.w + '×' + res.h + ' px, ' + kb(peso) + '.';
+      $('estado-foto').className = 'status is-ok';
+    });
+  }
+  function comprimir(file, cb) {
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function () {
+      try {
+        var w = img.naturalWidth, h = img.naturalHeight;
+        var s = Math.min(1, 800 / Math.max(w, h));
+        var tw = Math.max(1, Math.round(w * s)), th = Math.max(1, Math.round(h * s));
+        var src = img, cw = w, ch = h;
+        while (cw / 2 >= tw && ch / 2 >= th && cw > 64 && ch > 64) {
+          var c2 = document.createElement('canvas');
+          c2.width = Math.round(cw / 2); c2.height = Math.round(ch / 2);
+          c2.getContext('2d').drawImage(src, 0, 0, c2.width, c2.height);
+          src = c2; cw = c2.width; ch = c2.height;
+        }
+        var c = document.createElement('canvas'); c.width = tw; c.height = th;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, tw, th);
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(src, 0, 0, tw, th);
+        var data = c.toDataURL('image/jpeg', 0.72);
+        URL.revokeObjectURL(url);
+        cb({ data: data, w: tw, h: th });
+      } catch (e) { URL.revokeObjectURL(url); cb(null); }
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); cb(null); };
+    img.src = url;
+  }
+  function guardarHoja() {
+    var nombre = $('p-nombre').value.trim();
+    var precio = Number($('p-precio').value);
+    var detalle = $('p-detalle').value.trim();
+    if (!nombre) { alert('Ponle nombre al producto.'); $('p-nombre').focus(); return; }
+    if (!precio || precio <= 0) { alert('Ponle el precio al producto.'); $('p-precio').focus(); return; }
+    if (editando) {
+      productos = productos.map(function (p) {
+        if (p.id !== editando) return p;
+        var q = { id: p.id, nombre: nombre, precio: precio, detalle: detalle, foto: p.foto };
+        if (fotoNueva !== undefined) q.foto = fotoNueva;
+        return q;
+      });
+    } else {
+      if (productos.length >= MAX_FREE) { cerrarHoja(); return; }
+      productos = productos.concat([{ id: 'p' + Date.now().toString(36), nombre: nombre, precio: precio, detalle: detalle, foto: fotoNueva || null }]);
+    }
+    guardar(LS_PROD, productos);
+    cerrarHoja();
+    pintar();
+  }
+
+  /* ---------- PDF ---------- */
+  function generarPDF() {
+    if (!productos.length) { alert('Agrega al menos un producto.'); return; }
+    var estado = $('estado-pdf');
+    estado.textContent = 'Armando el PDF…';
+    estado.className = 'status';
+    setTimeout(function () {
+      try {
+        var items = productos.map(function (p) {
+          return { name: p.nombre, priceText: precioTexto(p.precio), detail: p.detalle || '', img: p.foto, imgIdx: -1 };
+        });
+        var imgs = [];
+        items.forEach(function (it) {
+          if (it.img && it.img.data) {
+            var b64 = String(it.img.data).split(',')[1] || '';
+            imgs.push({ w: it.img.w, h: it.img.h, bytes: atob(b64) });
+            it.imgIdx = imgs.length - 1;
+          }
+        });
+        var tam = TAM[$('tamano').value] || TAM.carta;
+        var res = buildPDF({
+          pw: tam.w, ph: tam.h, marca: true,
+          biz: { name: negocio.nombre, phone: negocio.telefono },
+          items: items
+        });
+        var bytes = aBytes(assemblar(res.paginas, imgs, tam.w, tam.h));
+        var blob = new Blob([bytes], { type: 'application/pdf' });
+        if (ultimo && ultimo.url) { try { URL.revokeObjectURL(ultimo.url); } catch (e) {} }
+        ultimo = { blob: blob, url: URL.createObjectURL(blob), bytes: bytes.length, paginas: res.total };
+        $('resumen-pdf').innerHTML = '';
+        var b = document.createElement('strong');
+        b.textContent = 'PDF listo: ' + res.total + (res.total === 1 ? ' página' : ' páginas') + ' · ' + kb(bytes.length) + '.';
+        $('resumen-pdf').appendChild(b);
+        $('resumen-pdf').appendChild(document.createTextNode(' ' + productos.length + (productos.length === 1 ? ' producto' : ' productos') + ', con la marca pequeña al pie.'));
+        $('btn-ver').href = ultimo.url;
+        $('resultado').hidden = false;
+        estado.textContent = 'Listo. Revísalo antes de mandarlo.';
+        estado.className = 'status is-ok';
+      } catch (e) {
+        estado.textContent = 'No se pudo armar el PDF. Prueba quitando la última foto y volviendo a agregarla.';
+        estado.className = 'status is-error';
+      }
+    }, 30);
+  }
+
+  function nombreArchivo() {
+    var base = (negocio.nombre || 'catalogo').toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+    return 'catalogo-' + (base || 'productos') + '.pdf';
+  }
+  function bajarPDF() {
+    if (!ultimo) return;
+    var a = document.createElement('a');
+    a.href = ultimo.url; a.download = nombreArchivo();
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function compartirWA() {
+    if (!ultimo) return;
+    var texto = 'Te comparto el catálogo de ' + (negocio.nombre || 'mi negocio') + '.';
+    var file = null;
+    try { file = new File([ultimo.blob], nombreArchivo(), { type: 'application/pdf' }); } catch (e) { file = null; }
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: 'Catálogo', text: texto }).catch(function () {});
+      return;
+    }
+    bajarPDF();
+    var url = 'https://wa.me/?text=' + encodeURIComponent(texto);
+    var w = window.open(url, '_blank');
+    if (!w) location.href = url;
+  }
+
+  /* ---------- respaldo ---------- */
+  function exportar() {
+    var data = { app: 'catalogo', v: 1, negocio: negocio, productos: productos };
+    var blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'respaldo-catalogo.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+  function importar(file) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      try {
+        var d = JSON.parse(String(fr.result));
+        var prods = d.productos;
+        if (!prods || !prods.length) { alert('Ese archivo no tiene productos.'); return; }
+        var limpios = [];
+        for (var i = 0; i < prods.length && i < MAX_FREE; i++) {
+          var p = prods[i];
+          if (!p || !p.nombre) continue;
+          var f = null;
+          if (p.foto && typeof p.foto.data === 'string' && p.foto.data.indexOf('data:image/') === 0) {
+            f = { data: p.foto.data, w: Number(p.foto.w) || 1, h: Number(p.foto.h) || 1 };
+          }
+          limpios.push({ id: 'p' + i + Date.now().toString(36), nombre: String(p.nombre).slice(0, 60), precio: Number(p.precio) || 0, detalle: String(p.detalle || '').slice(0, 70), foto: f });
+        }
+        if (!limpios.length) { alert('Ese archivo no tiene productos que se puedan usar.'); return; }
+        if (!confirm('Se van a reemplazar los productos de este teléfono por los ' + limpios.length + ' del archivo. ¿Seguir?')) return;
+        productos = limpios;
+        if (d.negocio && d.negocio.nombre) {
+          negocio = { nombre: String(d.negocio.nombre).slice(0, 40), telefono: String(d.negocio.telefono || '').slice(0, 30) };
+          $('neg-nombre').value = negocio.nombre; $('neg-tel').value = negocio.telefono;
+          guardar(LS_NEG, negocio);
+        }
+        guardar(LS_PROD, productos);
+        pintar();
+        alert('Listo: ' + limpios.length + ' productos importados.');
+      } catch (e) {
+        alert('No se pudo leer el archivo. Tiene que ser el respaldo que baja esta misma página.');
+      }
+    };
+    fr.readAsText(file);
+  }
+
+  /* ---------- arranque ---------- */
+  negocio = leer(LS_NEG, { nombre: '', telefono: '' }) || { nombre: '', telefono: '' };
+  productos = leer(LS_PROD, []) || [];
+  if (!Array.isArray(productos)) productos = [];
+  productos = productos.filter(function (p) { return p && p.nombre; }).slice(0, MAX_FREE);
+  $('neg-nombre').value = negocio.nombre || '';
+  $('neg-tel').value = negocio.telefono || '';
+
+  $('neg-nombre').addEventListener('input', function () { negocio.nombre = this.value; guardar(LS_NEG, negocio); invalidarPDF(); });
+  $('neg-tel').addEventListener('input', function () { negocio.telefono = this.value; guardar(LS_NEG, negocio); invalidarPDF(); });
+  $('btn-add').addEventListener('click', function () { abrirHoja(null); });
+  $('sheet-cerrar').addEventListener('click', cerrarHoja);
+  $('sheet-cancelar').addEventListener('click', cerrarHoja);
+  $('sheet-guardar').addEventListener('click', guardarHoja);
+  $('btn-camara').addEventListener('click', function () { $('in-camara').click(); });
+  $('btn-galeria').addEventListener('click', function () { $('in-galeria').click(); });
+  $('in-camara').addEventListener('change', function () { tomarArchivo(this); });
+  $('in-galeria').addEventListener('change', function () { tomarArchivo(this); });
+  $('btn-pdf').addEventListener('click', generarPDF);
+  $('btn-bajar').addEventListener('click', bajarPDF);
+  $('btn-wa').addEventListener('click', compartirWA);
+  $('btn-export').addEventListener('click', exportar);
+  $('btn-import').addEventListener('click', function () { $('file-import').click(); });
+  $('file-import').addEventListener('change', function () { var f = this.files && this.files[0]; this.value = ''; if (f) importar(f); });
+  $('tamano').addEventListener('change', invalidarPDF);
+  $('sheet').addEventListener('click', function (e) { if (e.target === this) cerrarHoja(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('sheet').hidden) cerrarHoja(); });
+
+  pintar();
+})();
+</script>
+</body>
+</html>
