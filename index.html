@@ -1400,8 +1400,8 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
         var trans = esWebp ? webp : c.toDataURL('image/png');
         var formato = esWebp ? 'webp' : 'png';
         var res = modo === 'trans'
-          ? { data: trans, w: w, h: h, modo: 'trans', formato: formato, blanco: blanco, pesoBlanco: blanco.length, pesoTrans: trans.length }
-          : { data: blanco, w: w, h: h, modo: 'blanco', formato: 'jpeg', blanco: blanco, pesoBlanco: blanco.length, pesoTrans: trans.length };
+          ? { data: trans, w: w, h: h, modo: 'trans', formato: formato, formatoTrans: formato, blanco: blanco, pesoBlanco: blanco.length, pesoTrans: trans.length }
+          : { data: blanco, w: w, h: h, modo: 'blanco', formato: 'jpeg', formatoTrans: formato, blanco: blanco, pesoBlanco: blanco.length, pesoTrans: trans.length };
         cb(res);
       } catch (e) { cb(null); }
     };
@@ -1446,11 +1446,12 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
       pintarFoto(res);
       var pb = kb(Math.round(((res.pesoBlanco || res.data.length) * 3) / 4));
       var pt = kb(Math.round(((res.pesoTrans || res.data.length) * 3) / 4));
+      var nomT = (res.formatoTrans || res.formato) === 'webp' ? 'WebP' : 'PNG';
       var nom = res.formato === 'webp' ? 'WebP' : 'PNG';
       var aviso = res.formato === 'png' ? ' (este navegador no hace WebP, quedó en PNG)' : '';
       $('estado-foto').textContent = modoFondo === 'trans'
         ? 'Foto transparente en ' + nom + aviso + ': ' + res.w + '×' + res.h + ' px · ' + pt + '. En blanco (JPG) pesa ' + pb + '.'
-        : 'Foto con el fondo blanco (JPG): ' + res.w + '×' + res.h + ' px · ' + pb + '. En transparente (' + nom + ') pesa ' + pt + '.';
+        : 'Foto con el fondo blanco (JPG): ' + res.w + '×' + res.h + ' px · ' + pb + '. En transparente (' + nomT + ') pesa ' + pt + '.';
       $('estado-foto').className = 'status is-ok';
       actualizarModoUI();
       estadoFondo(modoFondo === 'trans' ? 'Listo. El fondo quedó transparente.' : 'Listo. El fondo quedó blanco.', 'ok');
